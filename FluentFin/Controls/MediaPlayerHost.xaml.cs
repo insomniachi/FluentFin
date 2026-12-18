@@ -182,19 +182,21 @@ public sealed partial class MediaPlayerHost : UserControl
 	{
 		var current = App.MainWindow.AppWindow.Presenter.Kind;
 		var presenterKind = current == AppWindowPresenterKind.Overlapped ? AppWindowPresenterKind.FullScreen : AppWindowPresenterKind.Overlapped;
+		var isFullScreen = presenterKind == AppWindowPresenterKind.FullScreen;
 
-		TransportControls.FullWindowSymbol.Symbol = presenterKind == AppWindowPresenterKind.FullScreen ? Symbol.BackToWindow : Symbol.FullScreen;
+		TransportControls.FullWindowSymbol.Symbol = isFullScreen ? Symbol.BackToWindow : Symbol.FullScreen;
 
 		if (App.GetService<ITitleBarViewModel>() is { } vm)
 		{
-			vm.IsVisible ^= true;
+			vm.IsVisible = !isFullScreen;
 		}
 
 		if (this.FindAscendant<NavigationView>() is { } navView)
 		{
-			navView.IsPaneVisible ^= true;
+			navView.IsPaneVisible = !isFullScreen;
 		}
 
+		App.MainWindow.ExtendsContentIntoTitleBar = !isFullScreen;
 		App.MainWindow.AppWindow.SetPresenter(presenterKind);
 	}
 }
